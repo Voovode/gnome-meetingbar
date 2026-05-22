@@ -1,0 +1,37 @@
+/* MeetingBar panel button */
+.meetingbar-panel-box {
+    spacing: 4px;
+}
+
+.meetingbar-panel-label {
+    font-size: 0.85em;
+}
+
+/* Popover event rows */
+.meetingbar-event-box {
+    spacing: 6px;
+    padding: 2px 0;
+}
+
+.meetingbar-event-time {
+    min-width: 40px;
+    color: alpha(white, 0.7);
+    font-size: 0.8em;
+}
+
+.meetingbar-event-title {
+    /* ellipsis handled programmatically */
+}
+
+.meetingbar-join-button {
+    padding: 2px 10px;
+    border-radius: 4px;
+    background-color: rgba(53, 132, 228, 0.9);
+    color: white;
+    font-weight: bold;
+    font-size: 0.8em;
+}
+
+.meetingbar-join-button:hover {
+    background-color: rgba(53, 132, 228, 1.0);
+}
