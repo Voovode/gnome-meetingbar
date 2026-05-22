@@ -3,18 +3,16 @@
  *
  * Shows the next-event countdown in the panel and a popover listing
  * today's remaining events with optional one-click Join buttons.
+ *
+ * Uses imports.* style for compatibility with GNOME Shell 43+.
  */
 
-import GObject from 'gi://GObject';
-import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
-import St from 'gi://St';
-import Clutter from 'gi://Clutter';
-import Pango from 'gi://Pango';
-import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {CalendarService} from './calendarService.js';
+const {GObject, GLib, Gio, St, Clutter, Pango} = imports.gi;
+const PanelMenu = imports.ui.panelMenu;
+const PopupMenu = imports.ui.popupMenu;
+const Main = imports.ui.main;
+const ExtensionUtils = imports.misc.extensionUtils;
+const Me = ExtensionUtils.getCurrentExtension();
 
 // ---------------------------------------------------------------------------
 // Time formatting helpers
@@ -50,7 +48,6 @@ class EventMenuItem extends PopupMenu.PopupBaseMenuItem {
             style_class: 'meetingbar-event-box',
         });
 
-        // Time column
         const timeLabel = new St.Label({
             text: event.startHHMM,
             y_align: Clutter.ActorAlign.CENTER,
@@ -58,7 +55,6 @@ class EventMenuItem extends PopupMenu.PopupBaseMenuItem {
         });
         box.add_child(timeLabel);
 
-        // Title
         const titleLabel = new St.Label({
             text: event.title,
             x_expand: true,
@@ -68,7 +64,6 @@ class EventMenuItem extends PopupMenu.PopupBaseMenuItem {
         titleLabel.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         box.add_child(titleLabel);
 
-        // Join button (only when a URL was detected)
         if (event.joinUrl) {
             const joinBtn = new St.Button({
                 label: 'Join',
@@ -100,16 +95,16 @@ class EventMenuItem extends PopupMenu.PopupBaseMenuItem {
 // MeetingBarIndicator — the panel button
 // ---------------------------------------------------------------------------
 
-export const MeetingBarIndicator = GObject.registerClass(
+var MeetingBarIndicator = GObject.registerClass(
 class MeetingBarIndicator extends PanelMenu.Button {
-    _init(extension) {
+    _init() {
         super._init(0.0, 'MeetingBar', false);
-        this._extension = extension;
         this._settings = null;
         this._calService = null;
         this._refreshTimer = null;
         this._events = [];
         this._eventSection = null;
+        this._settingsChangedId = 0;
     }
 
     // -------------------------------------------------------------------------
@@ -117,7 +112,9 @@ class MeetingBarIndicator extends PanelMenu.Button {
     // -------------------------------------------------------------------------
 
     enable() {
-        this._settings = this._extension.getSettings();
+        const {CalendarService} = Me.imports.calendarService;
+
+        this._settings = ExtensionUtils.getSettings();
         this._calService = new CalendarService();
         this._calService.start();
 
@@ -144,9 +141,7 @@ class MeetingBarIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const prefsItem = new PopupMenu.PopupMenuItem('Preferences');
-        prefsItem.connect('activate', () => {
-            this._extension.openPreferences();
-        });
+        prefsItem.connect('activate', () => ExtensionUtils.openPreferences());
         this.menu.addMenuItem(prefsItem);
 
         // Refresh when relevant settings change
@@ -213,7 +208,6 @@ class MeetingBarIndicator extends PanelMenu.Button {
         }
 
         const now = Date.now();
-        // Show the next event that hasn't ended yet
         const next = this._events.find(e => e.endMs > now);
         if (!next) {
             this._panelLabel.text = 'No meetings';
@@ -237,7 +231,6 @@ class MeetingBarIndicator extends PanelMenu.Button {
     _updateEventSection() {
         this._eventSection.removeAll();
 
-        // AC6: graceful degradation when no accounts are configured
         if (!this._calService.hasAccounts) {
             this._eventSection.addMenuItem(new PopupMenu.PopupMenuItem(
                 'No calendar accounts configured',

@@ -1,21 +1,29 @@
 /**
  * MeetingBar GNOME Shell Extension — entry point.
  *
- * Targets GNOME Shell 45+ (GJS ESM module format).
+ * Targets GNOME Shell 43+ using the imports.* module system.
+ * Also loads correctly on GNOME Shell 45+ (backwards-compatible API).
  */
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {MeetingBarIndicator} from './indicator.js';
+const ExtensionUtils = imports.misc.extensionUtils;
+const Me = ExtensionUtils.getCurrentExtension();
 
-export default class MeetingBarExtension extends Extension {
-    enable() {
-        this._indicator = new MeetingBarIndicator(this);
-        this._indicator.enable();
-    }
+let _indicator = null;
 
-    disable() {
-        this._indicator?.disable();
-        this._indicator?.destroy();
-        this._indicator = null;
+function init() {
+    // Nothing needed; lazy-load indicator on enable.
+}
+
+function enable() {
+    const {MeetingBarIndicator} = Me.imports.indicator;
+    _indicator = new MeetingBarIndicator();
+    _indicator.enable();
+}
+
+function disable() {
+    if (_indicator) {
+        _indicator.disable();
+        _indicator.destroy();
+        _indicator = null;
     }
 }

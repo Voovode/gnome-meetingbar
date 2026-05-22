@@ -3,12 +3,19 @@
  * today's events as plain JS objects.
  *
  * Requires: gir1.2-ecalendar-2.0, gir1.2-edataserver-1.2
+ *
+ * Uses imports.* style for compatibility with GNOME Shell 43+.
  */
 
-import GLib from 'gi://GLib';
-import ECal from 'gi://ECal?version=2.0';
-import EDataServer from 'gi://EDataServer?version=1.2';
-import {extractMeetingUrl} from './meetingUrlParser.js';
+const {GLib} = imports.gi;
+// Pin versions before first import to avoid ambiguity warnings.
+imports.gi.versions['ECal'] = '2.0';
+imports.gi.versions['EDataServer'] = '1.2';
+const ECal = imports.gi.ECal;
+const EDataServer = imports.gi.EDataServer;
+
+const ExtensionUtils = imports.misc.extensionUtils;
+const Me = ExtensionUtils.getCurrentExtension();
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -44,6 +51,7 @@ function _componentToEvent(comp) {
     const descList = comp.get_description_list() ?? [];
     const description = descList.map(d => d.get_value() ?? '').join('\n');
 
+    const {extractMeetingUrl} = Me.imports.meetingUrlParser;
     const meetingInfo = extractMeetingUrl(location, description, title);
 
     return {
@@ -73,7 +81,7 @@ function _buildTodaySexp() {
 // Public API
 // ---------------------------------------------------------------------------
 
-export class CalendarService {
+var CalendarService = class CalendarService {
     constructor() {
         this._registry = null;
     }
@@ -118,7 +126,6 @@ export class CalendarService {
      *
      * @param {string[]} enabledCalendars - UIDs to include; empty = all sources.
      * @param {boolean}  showAllDay       - Whether to include all-day events.
-     * @returns {{ title, startMs, endMs, startHHMM, endHHMM, joinUrl, platform, isAllDay }[]}
      */
     getTodayEvents(enabledCalendars = [], showAllDay = false) {
         if (!this._registry) return [];
@@ -155,4 +162,4 @@ export class CalendarService {
 
         return events.sort((a, b) => a.startMs - b.startMs);
     }
-}
+};

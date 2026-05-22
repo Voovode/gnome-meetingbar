@@ -1,4 +1,5 @@
 // Detects video-call join URLs from calendar event text fields.
+// Uses var exports for compatibility with the GJS imports.* module system (GS 43+).
 
 const PATTERNS = [
     // Google Meet
@@ -18,7 +19,7 @@ const PATTERNS = [
  * @param {...(string|null|undefined)} texts
  * @returns {{platform: string, url: string}|null}
  */
-export function extractMeetingUrl(...texts) {
+var extractMeetingUrl = function (...texts) {
     const combined = texts.filter(Boolean).join(' ');
     for (const {platform, re} of PATTERNS) {
         const m = combined.match(re);
@@ -26,4 +27,4 @@ export function extractMeetingUrl(...texts) {
             return {platform, url: m[0].replace(/[>)]+$/, '')};
     }
     return null;
-}
+};
