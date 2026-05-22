@@ -1,28 +1,36 @@
 #!/usr/bin/env bash
 # Install MeetingBar extension for development / manual testing.
-# Compiles the GSettings schema and installs to the user extensions dir.
+# Uses gnome-extensions install (D-Bus) so the shell picks it up without logout.
 
 set -euo pipefail
 
 UUID="meetingbar@voovode.gmail.com"
-DEST="${HOME}/.local/share/gnome-shell/extensions/${UUID}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BUNDLE="/tmp/${UUID}.zip"
 
 echo "==> Compiling GSettings schema..."
 glib-compile-schemas "${SCRIPT_DIR}/schemas/"
 
-echo "==> Removing old installation at ${DEST} (if any)..."
-rm -rf "${DEST}"
+echo "==> Packing extension bundle..."
+rm -f "${BUNDLE}"
+cd "${SCRIPT_DIR}"
+zip -q "${BUNDLE}" \
+    metadata.json extension.js indicator.js \
+    calendarService.js meetingUrlParser.js \
+    prefs.js stylesheet.css \
+    schemas/org.gnome.shell.extensions.meetingbar.gschema.xml \
+    schemas/gschemas.compiled
+echo "    bundle: ${BUNDLE}"
 
-echo "==> Copying extension files..."
-mkdir -p "${DEST}"
-cp -r "${SCRIPT_DIR}"/{metadata.json,extension.js,indicator.js,calendarService.js,meetingUrlParser.js,prefs.js,stylesheet.css,schemas} "${DEST}/"
+echo "==> Installing via gnome-extensions install..."
+gnome-extensions install --force "${BUNDLE}"
+echo "    installed."
 
 echo "==> Validating..."
 if gnome-extensions help validate &>/dev/null 2>&1; then
-    gnome-extensions validate "${DEST}" && echo "    validation: OK"
+    gnome-extensions validate "${HOME}/.local/share/gnome-shell/extensions/${UUID}" && echo "    validation: OK"
 else
-    echo "    gnome-extensions validate not available on this version ($(gnome-extensions version)); skipping."
+    echo "    gnome-extensions validate not available ($(gnome-extensions version)); skipping."
     echo "    Run on a GNOME Shell 44+ machine for authoritative validation."
 fi
 
@@ -30,5 +38,8 @@ echo ""
 echo "Done. Enable with:"
 echo "  gnome-extensions enable ${UUID}"
 echo ""
-echo "On Wayland, run a nested shell for testing:"
+echo "If 'does not exist' — log out/in once (Wayland) or run Alt+F2 → r (X11)"
+echo "to let GNOME Shell rescan extensions, then enable."
+echo ""
+echo "For faster iteration on Wayland, use a nested shell:"
 echo "  dbus-run-session -- gnome-shell --nested --wayland"
