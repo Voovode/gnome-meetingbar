@@ -1,6 +1,6 @@
 # MeetingBar for GNOME Shell
 
-A GNOME Shell 45+ extension that puts your next meeting in the top bar with a one-click join button — inspired by [MeetingBar](https://github.com/leits/MeetingBar) on macOS.
+A GNOME Shell 43+ extension that puts your next meeting in the top bar with a one-click join button — inspired by [MeetingBar](https://github.com/leits/MeetingBar) on macOS.
 
 ## Features
 
@@ -13,19 +13,24 @@ A GNOME Shell 45+ extension that puts your next meeting in the top bar with a on
 
 ## Requirements
 
-| Package | Debian/Ubuntu | Fedora |
-|---------|---------------|--------|
-| GNOME Shell 45+ | — | — |
-| EDS GIR (calendar) | `gir1.2-ecalendar-2.0` | `evolution-data-server` |
-| EDS GIR (sources) | `gir1.2-edataserver-1.2` | `evolution-data-server` |
+| Requirement | Debian/Ubuntu | Fedora/RHEL |
+|-------------|---------------|-------------|
+| GNOME Shell 43+ | — | — |
+| EDS GIR — calendar client | `gir1.2-ecal-2.0` | `evolution-data-server` |
+| EDS GIR — source registry | `gir1.2-edataserver-1.2` | `evolution-data-server` |
+
+> **Note:** The EDS runtime (`evolution-data-server`) is usually pre-installed on GNOME desktops, but the GObject introspection typelibs are shipped as separate packages and are often missing on minimal installs. If you see _"Typelib file for namespace 'ECal', version '2.0' not found"_ in the Extensions window, install the packages above.
 
 GNOME Online Accounts must have at least one Google Calendar or CalDAV account configured for live calendar data.
 
 ## Install (development)
 
 ```bash
-# Install dependencies (Debian/Ubuntu)
-sudo apt install gir1.2-ecalendar-2.0 gir1.2-edataserver-1.2
+# Install GIR typelib dependencies (Debian/Ubuntu)
+sudo apt install gir1.2-ecal-2.0 gir1.2-edataserver-1.2
+
+# Fedora / RHEL
+sudo dnf install evolution-data-server
 
 bash install.sh
 gnome-extensions enable meetingbar@voovode.gmail.com
