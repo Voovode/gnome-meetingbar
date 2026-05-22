@@ -19,7 +19,12 @@ mkdir -p "${DEST}"
 cp -r "${SCRIPT_DIR}"/{metadata.json,extension.js,indicator.js,calendarService.js,meetingUrlParser.js,prefs.js,stylesheet.css,schemas} "${DEST}/"
 
 echo "==> Validating..."
-gnome-extensions validate "${DEST}" && echo "    validation: OK"
+if gnome-extensions help validate &>/dev/null 2>&1; then
+    gnome-extensions validate "${DEST}" && echo "    validation: OK"
+else
+    echo "    gnome-extensions validate not available on this version ($(gnome-extensions version)); skipping."
+    echo "    Run on a GNOME Shell 44+ machine for authoritative validation."
+fi
 
 echo ""
 echo "Done. Enable with:"
