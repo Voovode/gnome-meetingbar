@@ -13,6 +13,7 @@ const PopupMenu = imports.ui.popupMenu;
 const Main = imports.ui.main;
 const ExtensionUtils = imports.misc.extensionUtils;
 const Me = ExtensionUtils.getCurrentExtension();
+const UUID = Me.metadata.uuid;
 
 // ---------------------------------------------------------------------------
 // Time formatting helpers
@@ -141,7 +142,20 @@ class MeetingBarIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const prefsItem = new PopupMenu.PopupMenuItem('Preferences');
-        prefsItem.connect('activate', () => ExtensionUtils.openPreferences());
+        prefsItem.connect('activate', () => {
+            // ExtensionUtils.openPreferences() loses context inside callbacks;
+            // call the D-Bus method directly with the captured UUID instead.
+            Gio.DBus.session.call(
+                'org.gnome.Shell.Extensions',
+                '/org/gnome/Shell/Extensions',
+                'org.gnome.Shell.Extensions',
+                'OpenExtensionPrefs',
+                new GLib.Variant('(ssa{sv})', [UUID, '', {}]),
+                null,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                null, null);
+        });
         this.menu.addMenuItem(prefsItem);
 
         // Refresh when relevant settings change
