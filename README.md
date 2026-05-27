@@ -2,7 +2,7 @@
 
 > A GNOME Shell extension that puts your next meeting in the top bar with a one-click join button — inspired by [MeetingBar](https://github.com/leits/MeetingBar) on macOS.
 
-![GNOME Shell 43–47](https://img.shields.io/badge/GNOME%20Shell-43%E2%80%9347-4A86CF?logo=gnome&logoColor=white)
+![GNOME Shell 43–48](https://img.shields.io/badge/GNOME%20Shell-43%E2%80%9348-4A86CF?logo=gnome&logoColor=white)
 ![GJS — no npm](https://img.shields.io/badge/runtime-GJS%20%2B%20EDS-blue)
 ![Zero external deps](https://img.shields.io/badge/dependencies-none-brightgreen)
 
@@ -34,7 +34,7 @@
 
 | Component | Debian / Ubuntu | Fedora / RHEL |
 |---|---|---|
-| GNOME Shell 43 – 47 | — | — |
+| GNOME Shell 43 – 48 | — | — |
 | EDS calendar client (GIR) | `gir1.2-ecal-2.0` | `evolution-data-server` |
 | EDS source registry (GIR) | `gir1.2-edataserver-1.2` | `evolution-data-server` |
 
@@ -65,12 +65,16 @@ sudo dnf install evolution-data-server
 git clone https://github.com/voovode/gnome-meetingbar.git
 cd gnome-meetingbar
 bash install.sh
-
-# 3. Enable
-gnome-extensions enable meetingbar@voovode.gmail.com
 ```
 
-> If GNOME says the extension "does not exist" after enabling, log out and back in (Wayland) or press `Alt+F2 → r → Enter` (X11) to let the shell rescan extensions, then enable again.
+The installer automatically detects your GNOME Shell version and bundles the correct variant:
+
+| Shell version | Module system | Source directory |
+|---|---|---|
+| 43 – 44 | Legacy `imports.*` | Root JS files |
+| 45+ | ESM `import`/`export` | `shell45/` |
+
+After installation the script attempts to enable the extension automatically. If GNOME says the extension "does not exist", log out and back in (Wayland) or press `Alt+F2 → r → Enter` (X11) to let the shell rescan extensions, then enable again.
 
 ### Development iteration (Wayland nested shell)
 
@@ -109,13 +113,19 @@ gnome-extensions prefs meetingbar@voovode.gmail.com
 ```
 meetingbar@voovode.gmail.com/
 ├── metadata.json          # Extension manifest (UUID, shell-version, schema id)
-├── extension.js           # enable() / disable() lifecycle
-├── indicator.js           # PanelMenu.Button — panel label + popup event list
-├── calendarService.js     # EDS wrapper — fetches and normalises today's events
-├── meetingUrlParser.js    # Regex-based video-call URL extractor
-├── prefs.js               # Adw.PreferencesWindow — settings UI (GNOME 43+ compatible)
-├── stylesheet.css         # Panel indicator styling
-├── install.sh             # Dev install script (pack → gnome-extensions install)
+├── extension.js           # enable() / disable() — legacy imports.* (Shell 43-44)
+├── indicator.js           # PanelMenu.Button — legacy (Shell 43-44)
+├── calendarService.js     # EDS wrapper — legacy (Shell 43-44)
+├── meetingUrlParser.js    # URL extractor — legacy (Shell 43-44)
+├── prefs.js               # Preferences — legacy (Shell 43-44)
+├── shell45/               # ESM variants for GNOME Shell 45+
+│   ├── extension.js
+│   ├── indicator.js
+│   ├── calendarService.js
+│   ├── meetingUrlParser.js
+│   └── prefs.js
+├── stylesheet.css         # Panel indicator styling (shared)
+├── install.sh             # Version-aware installer
 └── schemas/
     └── org.gnome.shell.extensions.meetingbar.gschema.xml
 ```
@@ -131,14 +141,18 @@ meetingbar@voovode.gmail.com/
 
 ## Packaging for extensions.gnome.org
 
+For GNOME Shell 45+ (ESM):
+
 ```bash
-gnome-extensions pack . \
+gnome-extensions pack shell45/ \
   --extra-source=calendarService.js \
   --extra-source=indicator.js \
   --extra-source=meetingUrlParser.js \
   --extra-source=prefs.js \
-  --extra-source=stylesheet.css
+  --extra-source=../stylesheet.css
 ```
+
+For GNOME Shell 43-44 (legacy), pack from the repository root as before.
 
 ---
 
