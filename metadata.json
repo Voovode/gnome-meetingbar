@@ -3,7 +3,7 @@
   "description": "Top-bar meeting indicator with one-click join for Google Meet, Zoom, Teams, and Jitsi — powered by GNOME Online Accounts / Evolution Data Server.",
   "uuid": "meetingbar@voovode.gmail.com",
   "version": 2,
-  "shell-version": ["43", "44", "45", "46", "47"],
+  "shell-version": ["43", "44", "45", "46", "47", "48"],
   "url": "https://github.com/voovode/gnome-meetingbar",
   "settings-schema": "org.gnome.shell.extensions.meetingbar",
   "gettext-domain": "meetingbar"
